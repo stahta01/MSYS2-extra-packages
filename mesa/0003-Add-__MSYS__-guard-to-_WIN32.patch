@@ -1,0 +1,278 @@
+From 28c6b040f47706808b03bf3e3fbc8bb6c948fa2d Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Thu, 10 Dec 2026 08:05:51 -0500
+Subject: Add "__MSYS__" guard to "_WIN32"
+
+---
+ include/GL/glxext.h                       |  2 +-
+ include/KHR/khrplatform.h                 |  6 +++---
+ src/amd/common/ac_drm_fourcc.h            |  2 +-
+ src/gallium/auxiliary/vl/vl_winsys.h      |  4 ++--
+ src/gallium/drivers/d3d12/d3d12_fence.h   |  2 +-
+ src/gallium/drivers/llvmpipe/lp_texture.c |  4 ++--
+ src/gallium/drivers/zink/zink_resource.c  |  2 +-
+ src/microsoft/vulkan/dzn_sync.c           | 16 ++++++++--------
+ src/util/blake3/blake3_dispatch.c         |  2 +-
+ src/util/blake3/blake3_impl.h             |  2 +-
+ src/util/u_debug.c                        |  2 +-
+ src/util/u_debug.h                        |  2 +-
+ 12 files changed, 23 insertions(+), 23 deletions(-)
+
+diff --git a/include/GL/glxext.h b/include/GL/glxext.h
+index e36d5ed99ea..5a28e2bfe0a 100644
+--- a/include/GL/glxext.h
++++ b/include/GL/glxext.h
+@@ -674,7 +674,7 @@ typedef unsigned long long int uint64_t;
+ typedef long int int32_t;
+ typedef long long int int64_t;
+ typedef unsigned long long int uint64_t;
+-#elif defined(_WIN32) && defined(__GNUC__)
++#elif (defined(_WIN32) || defined(__MSYS__)) && defined(__GNUC__)
+ #include <stdint.h>
+ #elif defined(_WIN32)
+ typedef __int32 int32_t;
+diff --git a/include/KHR/khrplatform.h b/include/KHR/khrplatform.h
+index 01646449cae..375538edf8d 100644
+--- a/include/KHR/khrplatform.h
++++ b/include/KHR/khrplatform.h
+@@ -103,7 +103,7 @@
+     /* If the preprocessor constant KHRONOS_STATIC is defined, make the
+      * header compatible with static linking. */
+ #   define KHRONOS_APICALL
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+ #   define KHRONOS_APICALL __declspec(dllimport)
+ #elif defined (__SYMBIAN32__)
+ #   define KHRONOS_APICALL IMPORT_C
+@@ -119,7 +119,7 @@
+  * This follows the return type of the function  and precedes the function
+  * name in the function prototype.
+  */
+-#if defined(_WIN32) && !defined(_WIN32_WCE) && !defined(__SCITECH_SNAP__)
++#if (defined(_WIN32) || defined(__MSYS__)) && !defined(_WIN32_WCE) && !defined(__SCITECH_SNAP__)
+     /* Win32 but not WinCE */
+ #   define KHRONOS_APIENTRY __stdcall
+ #else
+@@ -181,7 +181,7 @@ typedef uint64_t                khronos_uint64_t;
+ #define KHRONOS_SUPPORT_INT64   1
+ #define KHRONOS_SUPPORT_FLOAT   1
+ 
+-#elif defined(_WIN32) && !defined(__SCITECH_SNAP__)
++#elif (defined(_WIN32) || defined(__MSYS__)) && !defined(__SCITECH_SNAP__)
+ 
+ /*
+  * Win32
+diff --git a/src/amd/common/ac_drm_fourcc.h b/src/amd/common/ac_drm_fourcc.h
+index 9478f48e61a..85da36fde7f 100644
+--- a/src/amd/common/ac_drm_fourcc.h
++++ b/src/amd/common/ac_drm_fourcc.h
+@@ -7,7 +7,7 @@
+ #ifndef AC_DRM_FOURCC_H
+ #define AC_DRM_FOURCC_H
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ #include <stdint.h>
+ typedef uint64_t __u64;
+ #define DRM_FORMAT_MOD_VENDOR_NONE    0
+diff --git a/src/gallium/auxiliary/vl/vl_winsys.h b/src/gallium/auxiliary/vl/vl_winsys.h
+index 8e86464fadc..890ca7224e8 100644
+--- a/src/gallium/auxiliary/vl/vl_winsys.h
++++ b/src/gallium/auxiliary/vl/vl_winsys.h
+@@ -40,7 +40,7 @@ extern "C" {
+ #include <X11/Xlib.h>
+ #include <xcb/xcb.h>
+ #endif
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ #include <windows.h>
+ #include <unknwn.h>
+ #endif
+@@ -105,7 +105,7 @@ static inline struct vl_screen *
+ vl_kopper_screen_create_x11(void *display, int screen) { return NULL; };
+ #endif
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ struct vl_screen *vl_win32_screen_create(LUID *adapter);
+ struct vl_screen *vl_win32_screen_create_from_d3d12_device(IUnknown* d3d12_device, struct sw_winsys* winsys);
+ struct vl_screen *vl_kopper_screen_create_win32(LUID *adapter);
+diff --git a/src/gallium/drivers/d3d12/d3d12_fence.h b/src/gallium/drivers/d3d12/d3d12_fence.h
+index d6200cd7f8c..5e5d0fa48cb 100644
+--- a/src/gallium/drivers/d3d12/d3d12_fence.h
++++ b/src/gallium/drivers/d3d12/d3d12_fence.h
+@@ -32,7 +32,7 @@
+ constexpr uint64_t NsPerMs = 1000000;
+ constexpr uint64_t MaxTimeoutInNs = (uint64_t)UINT_MAX * NsPerMs;
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ inline void
+ d3d12_fence_close_event(HANDLE event, int fd)
+ {
+diff --git a/src/gallium/drivers/llvmpipe/lp_texture.c b/src/gallium/drivers/llvmpipe/lp_texture.c
+index c8707c0ada7..53b908f2a51 100644
+--- a/src/gallium/drivers/llvmpipe/lp_texture.c
++++ b/src/gallium/drivers/llvmpipe/lp_texture.c
+@@ -61,7 +61,7 @@
+ #include "frontend/sw_winsys.h"
+ #include "git_sha1.h"
+ 
+-#ifndef _WIN32
++#if !(defined(_WIN32) || defined(__MSYS__))
+ #include "drm-uapi/drm_fourcc.h"
+ #endif
+ 
+@@ -1819,7 +1819,7 @@ llvmpipe_resource_get_param(struct pipe_screen *screen,
+    case PIPE_RESOURCE_PARAM_LAYER_STRIDE:
+       *value = lpr->img_stride[level];
+       return true;
+-#ifndef _WIN32
++#if !(defined(_WIN32) || defined(__MSYS__))
+    case PIPE_RESOURCE_PARAM_MODIFIER:
+       *value = lpr->dmabuf ? DRM_FORMAT_MOD_LINEAR : DRM_FORMAT_MOD_INVALID;
+       return true;
+diff --git a/src/gallium/drivers/zink/zink_resource.c b/src/gallium/drivers/zink/zink_resource.c
+index 0de19b3951c..327b59b3717 100644
+--- a/src/gallium/drivers/zink/zink_resource.c
++++ b/src/gallium/drivers/zink/zink_resource.c
+@@ -52,7 +52,7 @@
+ #define ZINK_USE_DMABUF
+ #endif
+ 
+-#if defined(ZINK_USE_DMABUF) && !defined(_WIN32)
++#if defined(ZINK_USE_DMABUF) && !(defined(_WIN32) || defined(__MSYS__))
+ #include "drm-uapi/drm_fourcc.h"
+ #else
+ /* these won't actually be used */
+diff --git a/src/microsoft/vulkan/dzn_sync.c b/src/microsoft/vulkan/dzn_sync.c
+index 48dff7bd97b..782de523c36 100644
+--- a/src/microsoft/vulkan/dzn_sync.c
++++ b/src/microsoft/vulkan/dzn_sync.c
+@@ -30,7 +30,7 @@
+ #include "util/macros.h"
+ #include "util/os_time.h"
+ 
+-#ifndef _WIN32
++#if !(defined(_WIN32) || defined(__MSYS__))
+ #include <sys/eventfd.h>
+ #include <libsync.h>
+ #endif
+@@ -63,7 +63,7 @@ dzn_sync_finish(struct vk_device *device,
+ 
+    ID3D12Fence_Release(dsync->fence);
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    if (dsync->export_handle)
+       CloseHandle(dsync->export_handle);
+ #endif
+@@ -139,7 +139,7 @@ dzn_sync_wait(struct vk_device *device,
+ {
+    struct dzn_device *ddev = container_of(device, struct dzn_device, vk);
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    HANDLE event = CreateEventA(NULL, false, false, NULL);
+    if (event == NULL)
+       return vk_error(device, VK_ERROR_OUT_OF_HOST_MEMORY);
+@@ -174,7 +174,7 @@ dzn_sync_wait(struct vk_device *device,
+                                                               event))) {
+       STACK_ARRAY_FINISH(fences);
+       STACK_ARRAY_FINISH(values);
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+       CloseHandle(event);
+ #else
+       close(event_fd);
+@@ -182,7 +182,7 @@ dzn_sync_wait(struct vk_device *device,
+       return vk_error(device, VK_ERROR_OUT_OF_HOST_MEMORY);
+    }
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    DWORD timeout_ms;
+    static const DWORD timeout_infinite = INFINITE;
+ #else
+@@ -200,7 +200,7 @@ dzn_sync_wait(struct vk_device *device,
+       timeout_ms = (rel_timeout_ns / 1000000) + (rel_timeout_ns % 1000000 ? 1 : 0);
+    }
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    DWORD res =
+       WaitForSingleObject(event, timeout_ms);
+ 
+@@ -221,7 +221,7 @@ dzn_sync_wait(struct vk_device *device,
+    return ret;
+ }
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ static VkResult
+ dzn_sync_import_win32_handle(struct vk_device *device, struct vk_sync *sync,
+                              HANDLE handle, LPCWSTR name)
+@@ -325,7 +325,7 @@ const struct vk_sync_type dzn_sync_type = {
+    .reset = dzn_sync_reset,
+    .move = dzn_sync_move,
+    .wait_many = dzn_sync_wait,
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    .import_win32_handle = dzn_sync_import_win32_handle,
+    .export_win32_handle = dzn_sync_export_win32_handle,
+    .set_win32_export_params = dzn_sync_prep_win32_export,
+-- diff --git a/src/util/blake3/blake3_dispatch.c b/src/util/blake3/blake3_dispatch.c
+-- index 52db9058689..e5fd4ce7479 100644
+-- --- a/src/util/blake3/blake3_dispatch.c
+-- +++ b/src/util/blake3/blake3_dispatch.c
+-- @@ -235,7 +235,7 @@ void blake3_xof_many(const uint32_t cv[8],
+--  #if defined(IS_X86)
+--    const enum cpu_feature features = get_cpu_features();
+--    MAYBE_UNUSED(features);
+-- -#if !defined(_WIN32) && !defined(BLAKE3_NO_AVX512)
+-- +#if !(defined(_WIN32) || defined(__MSYS__)) && !defined(BLAKE3_NO_AVX512)
+--    if (features & AVX512VL) {
+--      blake3_xof_many_avx512(cv, block, block_len, counter, flags, out, outblocks);
+--      return;
+-- diff --git a/src/util/blake3/blake3_impl.h b/src/util/blake3/blake3_impl.h
+-- index 0dd387c7f77..a13f04b9487 100644
+-- --- a/src/util/blake3/blake3_impl.h
+-- +++ b/src/util/blake3/blake3_impl.h
+-- @@ -309,7 +309,7 @@ void blake3_hash_many_avx512(const uint8_t *const *inputs, size_t num_inputs,
+--                               uint8_t flags, uint8_t flags_start,
+--                               uint8_t flags_end, uint8_t *out);
+--  
+-- -#if !defined(_WIN32)
+-- +#if !(defined(_WIN32) || defined(__MSYS__))
+--  void blake3_xof_many_avx512(const uint32_t cv[8],
+--                              const uint8_t block[BLAKE3_BLOCK_LEN],
+--                              uint8_t block_len, uint64_t counter, uint8_t flags,
+diff --git a/src/util/u_debug.c b/src/util/u_debug.c
+index 002ae5f7d5a..ec9ff9c8a6e 100644
+--- a/src/util/u_debug.c
++++ b/src/util/u_debug.c
+@@ -37,7 +37,7 @@
+ #include <limits.h> /* CHAR_BIT */
+ #include <ctype.h> /* isalnum */
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ #include <windows.h>
+ #include <stdlib.h>
+ #endif
+diff --git a/src/util/u_debug.h b/src/util/u_debug.h
+index b0e6a662c8b..c37835e4e90 100644
+--- a/src/util/u_debug.h
++++ b/src/util/u_debug.h
+@@ -418,7 +418,7 @@ debug_get_option_ ## suffix (void) \
+ static inline bool
+ __normal_user(void)
+ {
+-#if defined(_WIN32)
++#if defined(_WIN32) || defined(__MSYS__)
+    return true;
+ #else
+    return geteuid() == getuid() && getegid() == getgid();
+-- 
+2.53.0.windows.2
+

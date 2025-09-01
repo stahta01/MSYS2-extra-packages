@@ -1,0 +1,166 @@
+# Maintainer: Alexey Pavlov <alexpux@gmail.com>
+
+_realname=mesa
+pkgbase=${_realname}
+pkgname="${_realname}"
+pkgver=24.3.4
+pkgrel=1
+pkgdesc="Open-source implementation of the OpenGL, Vulkan and OpenCL specifications"
+arch=('i686' 'x86_64')
+url="https://www.mesa3d.org/"
+msys2_repository_url="https://gitlab.freedesktop.org/mesa/mesa"
+msys2_references=(
+  "cpe: cpe:/a:mesa3d:mesa"
+)
+license=('spdx:MIT')
+depends=(#"clang-libs"
+         #"libsystre"
+         #'libva'
+         #"libwinpthread"
+         'spirv-llvm-translator'
+         'spirv-tools'
+         #"vulkan-loader"
+         'zlib'
+         'zstd'
+)
+makedepends=('gcc'
+             'meson'
+             'cmake'
+             'pkgconf'
+             'directx-headers'
+             'python-mako'
+             'python-packaging'
+             'python-yaml'
+             'clang'
+             'llvm'
+             'glslang'
+             'libclc'
+             #"libelf"
+             #"polly"
+)
+optdepends=("opengl-man-pages: for the OpenGL API man pages"
+            "vulkan-validation-layers: to debug applications using Vulkan graphics")
+source=(https://mesa.freedesktop.org/archive/${_realname}-${pkgver}.tar.xz{,.sig}
+        '0001-Use-Windows-ABI-blake3-variant-on-Cygwin-also.patch'
+        '0002-Rename-aligned_memory_functions.patch'
+        '0003-Add-__MSYS__-guard-to-_WIN32.patch'
+        '0004-Add-__MSYS__-guard-to-_WIN32-and-__CYGWIN__.patch'
+        '0005-Add-__MSYS__-guard.patch'
+        '0007-Disable-Werror-format-for-GCC.patch'
+        '0008-cast-with-UINT64.patch'
+        '0009-Fix-glapi-symbol-export.patch')
+sha256sums=('e641ae27191d387599219694560d221b7feaa91c900bcec46bf444218ed66025'
+            'SKIP'
+            '96507bc7e229d1f504df10744ea4f566ecc2e588842f7f36fe7c90ff0c4f697b'
+            '72dd4eb0b943fa619ced792814db2f8f4320a20d2f70b5e6ea9b65afc0766c50'
+            '74241e0ebb12d48cac87436e1690ddd45a5f7033c73a17ebcfe103b42c7deae9'
+            '9439b517d30c9e6793350de3a5129cda514afaa31b8875cdfbfeae50454e2794'
+            'cc5e1edf89d2526e427673c24820d94a9fe2cc07151efa2edfaad453fea6a0a8'
+            '847aa4fee039a71aaf566859543c81a4c37dbcadeb208803df51c426e0ad39ab'
+            '1865252b56c495918412461d9be6f6d309000e30c0f7bc43dbdb939065d4b3f1'
+            '384a547b5ebd690a9a56a2b54e00c394a2bc1b5f718c4dce60d83d8e102b9b68')
+validpgpkeys=('8703B6700E7EE06D7A39B8D6EDAE37B02CEB490D') # Emil Velikov <emil.l.velikov@gmail.com>
+validpgpkeys+=('946D09B5E4C9845E63075FF1D961C596A7203456') # Andres Gomez <tanty@igalia.com>
+validpgpkeys+=('E3E8F480C52ADD73B278EE78E1ECBE07D7D70895') # Juan Antonio Suárez Romero (Igalia, S.L.) <jasuarez@igalia.com>"
+validpgpkeys+=('A5CC9FEC93F2F837CB044912336909B6B25FADFA') # Juan A. Suarez Romero <jasuarez@igalia.com>
+validpgpkeys+=('71C4B75620BC75708B4BDB254C95FAAB3EB073EC') # Dylan Baker <dylan@pnwbakers.com>
+validpgpkeys+=('57551DE15B968F6341C248F68D8E31AFC32428A6') # Eric Engestrom <eric@engestrom.ch>
+noextract=(${_realname}-${pkgver}.tar.xz)
+
+# Helper macros to help make tasks easier #
+apply_patch_with_msg() {
+  for _patch in "$@"
+  do
+    msg2 "Applying $_patch"
+    patch -Nbp1 -i "${srcdir}/$_patch"
+  done
+}
+
+del_file_exists() {
+  for _fname in "$@"
+  do
+    if [ -f $_fname ]; then
+      rm -rf $_fname
+    fi
+  done
+}
+# =========================================== #
+
+prepare() {
+  rm -rf "${srcdir}"/${_realname}-${pkgver}
+  tar -xJf "${srcdir}"/${_realname}-${pkgver}.tar.xz -C "${srcdir}" || true
+
+  cd "${srcdir}"/${_realname}-${pkgver}
+
+####
+# 0001-Use-Windows-ABI-blake3-variant-on-Cygwin-also.patch              Cygwin patch; Fixes build error
+# 0002-Rename-aligned_memory_functions.patch                            now needed with 24.3.4
+# 0003-Add-__MSYS__-guard-to-_WIN32.patch                               Fixes build error
+# 0004-Add-__MSYS__-guard-to-_WIN32-and-__CYGWIN__.patch                Likely needed
+# 0005-Add-__MSYS__-guard.patch                                         Fixes build error
+# 0007-Disable-Werror-format-for-GCC.patch                              Fixes build error
+# 0008-cast-with-UINT64.patch                                           Fixes Toolchain caused build error
+# 0009-Fix-glapi-symbol-export.patch                                    Might fix linking error
+
+  apply_patch_with_msg \
+    0001-Use-Windows-ABI-blake3-variant-on-Cygwin-also.patch \
+    0002-Rename-aligned_memory_functions.patch \
+    0003-Add-__MSYS__-guard-to-_WIN32.patch \
+    0004-Add-__MSYS__-guard-to-_WIN32-and-__CYGWIN__.patch \
+    0005-Add-__MSYS__-guard.patch \
+    0007-Disable-Werror-format-for-GCC.patch \
+    0008-cast-with-UINT64.patch \
+    0009-Fix-glapi-symbol-export.patch
+
+  # Tie clang clc linking mode to static-libclc instead of shared-llvm
+  sed -e "s|_shared_llvm|false|g" \
+    -i src/compiler/clc/meson.build
+}
+
+build() {
+  local -a _meson_options=(
+  --prefix=${MSYSTEM_PREFIX}
+  --buildtype=release
+  --backend=ninja
+  -Degl=disabled
+  -Dgles1=disabled
+  -Dgles2=disabled
+  -Dbuild-tests=false
+  -Dvideo-codecs=all
+  -Dcpp_rtti=true
+  -Dmin-windows-version=8
+  -Dllvm=enabled
+  -Dshared-llvm=enabled
+  -Dgallium-drivers=softpipe,llvmpipe,zink #,d3d12 # d3d12 build error [1072/1331] Compiling C++ object src/gallium/drivers/d3d12/libd3d12.a.p/d3d12_screen.cpp.o
+  -Dgallium-va=disabled
+  -Dspirv-to-dxil=false
+  -Dstatic-libclc=all
+  -Dplatforms=windows
+  -Dglx=disabled
+  )
+
+  if [[ ${CARCH} == x86_64 ]]; then
+    _meson_options+=(-Dvulkan-drivers=microsoft-experimental,swrast) #,gfxstream)
+  else
+    _meson_options+=(-Dvulkan-drivers=microsoft-experimental,swrast)
+  fi
+
+  PROCESSOR_ARCHITECTURE="${CARCH}" \
+  ${MSYSTEM_PREFIX}/bin/meson setup \
+  -Dc_args="${CFLAGS}" \
+  -Dcpp_args="${CXXFLAGS}" \
+  "${_meson_options[@]}" \
+  "build-${MSYSTEM_CARCH}" \
+  "${_realname}-${pkgver}"
+
+  ${MSYSTEM_PREFIX}/bin/meson compile -C "build-${MSYSTEM_CARCH}"
+}
+
+package() {
+  ${MSYSTEM_PREFIX}/bin/meson install --skip-subprojects --destdir "${pkgdir}" \
+  -C "build-${MSYSTEM_CARCH}"
+
+  install -d "${pkgdir}"${MSYSTEM_PREFIX}/share/licenses/${_realname}
+  cp -r "${srcdir}"/${_realname}-${pkgver}/licenses/* \
+    "${pkgdir}"${MSYSTEM_PREFIX}/share/licenses/${_realname}
+}

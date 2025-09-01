@@ -1,0 +1,136 @@
+From 367d9d73d25e0dc98d311fdaa74729132155029b Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Wed, 9 Dec 2026 19:02:43 -0500
+Subject: Add "__MSYS__" guard to "_WIN32" and "__CYGWIN__"
+
+---
+ include/EGL/eglplatform.h                         | 2 +-
+ include/GL/gl.h                                   | 6 +++---
+ include/GL/glcorearb.h                            | 2 +-
+ include/GL/glext.h                                | 2 +-
+ include/GL/wglext.h                               | 2 +-
+ src/intel/tools/imgui/imgui_impl_opengl3_loader.h | 2 +-
+ src/util/glheader.h                               | 6 +++---
+ 7 files changed, 11 insertions(+), 11 deletions(-)
+
+diff --git a/include/EGL/eglplatform.h b/include/EGL/eglplatform.h
+index 6786afd90b6..070ab31e902 100644
+--- a/include/EGL/eglplatform.h
++++ b/include/EGL/eglplatform.h
+@@ -54,7 +54,7 @@ typedef void *EGLNativeDisplayType;
+ typedef void *EGLNativePixmapType;
+ typedef void *EGLNativeWindowType;
+ 
+-#elif defined(_WIN32) || defined(__VC32__) && !defined(__CYGWIN__) && !defined(__SCITECH_SNAP__) /* Win32 and WinCE */
++#elif defined(_WIN32) || defined(__MSYS__) || defined(__VC32__) && !defined(__SCITECH_SNAP__) /* Win32 and WinCE */
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN 1
+ #endif
+diff --git a/include/GL/gl.h b/include/GL/gl.h
+index 88efd27288e..80927681ac4 100644
+--- a/include/GL/gl.h
++++ b/include/GL/gl.h
+@@ -31,11 +31,11 @@
+  * Begin system-specific stuff.
+  */
+ 
+-#if defined(_WIN32) && !defined(__WIN32__) && !defined(__CYGWIN__)
++#if (defined(_WIN32) || defined(__MSYS__)) && !defined(__WIN32__)
+ #define __WIN32__
+ #endif
+ 
+-#if defined(__WIN32__) && !defined(__CYGWIN__)
++#if defined(_WIN32) || defined(__MSYS__)
+ #  define GLAPI extern
+ #  if !defined(_WIN32_WCE) && !defined(__SCITECH_SNAP__)
+      /* Win32 but not WinCE */
+@@ -59,7 +59,7 @@
+  * than "WIN32_LEAN_AND_MEAN" may include windows.h before
+  * glut.h or gl.h.
+  */
+-#if defined(_WIN32) && !defined(APIENTRY) && !defined(__CYGWIN__)
++#if (defined(_WIN32) || defined(__MSYS__)) && !defined(APIENTRY)
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN 1
+ #endif
+diff --git a/include/GL/glcorearb.h b/include/GL/glcorearb.h
+index 57c02b7582a..8b0ec17d224 100644
+--- a/include/GL/glcorearb.h
++++ b/include/GL/glcorearb.h
+@@ -15,7 +15,7 @@ extern "C" {
+ **   https://github.com/KhronosGroup/OpenGL-Registry
+ */
+ 
+-#if defined(_WIN32) && !defined(APIENTRY) && !defined(__CYGWIN__) && !defined(__SCITECH_SNAP__)
++#if (defined(_WIN32) || defined(__MSYS__)) && !defined(APIENTRY) && !defined(__SCITECH_SNAP__)
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN 1
+ #endif
+diff --git a/include/GL/glext.h b/include/GL/glext.h
+index 28955181886..3578584101b 100644
+--- a/include/GL/glext.h
++++ b/include/GL/glext.h
+@@ -15,7 +15,7 @@ extern "C" {
+ **   https://github.com/KhronosGroup/OpenGL-Registry
+ */
+ 
+-#if defined(_WIN32) && !defined(APIENTRY) && !defined(__CYGWIN__) && !defined(__SCITECH_SNAP__)
++#if (defined(_WIN32) || defined(__MSYS__)) && !defined(APIENTRY) && !defined(__SCITECH_SNAP__)
+ #ifndef WIN32_LEAN_AND_MEAN
+ #define WIN32_LEAN_AND_MEAN 1
+ #endif
+diff --git a/include/GL/wglext.h b/include/GL/wglext.h
+index 6ea6198a0a5..d7e1ea850cf 100644
+--- a/include/GL/wglext.h
++++ b/include/GL/wglext.h
+@@ -15,7 +15,7 @@ extern "C" {
+ **   https://github.com/KhronosGroup/OpenGL-Registry
+ */
+ 
+-#if defined(_WIN32) && !defined(APIENTRY) && !defined(__CYGWIN__) && !defined(__SCITECH_SNAP__)
++#if (defined(_WIN32) || defined(__MSYS__)) && !defined(APIENTRY) && !defined(__SCITECH_SNAP__)
+ #define WIN32_LEAN_AND_MEAN 1
+ #include <windows.h>
+ #endif
+-- diff --git a/src/intel/tools/imgui/imgui_impl_opengl3_loader.h b/src/intel/tools/imgui/imgui_impl_opengl3_loader.h
+-- index 2c485841a8c..8271a21a449 100644
+-- --- a/src/intel/tools/imgui/imgui_impl_opengl3_loader.h
+-- +++ b/src/intel/tools/imgui/imgui_impl_opengl3_loader.h
+-- @@ -98,7 +98,7 @@ extern "C" {
+--  ** used to make the header, and the header can be found at
+--  **   https://github.com/KhronosGroup/OpenGL-Registry
+--  */
+-- -#if defined(_WIN32) && !defined(APIENTRY) && !defined(__CYGWIN__) && !defined(__SCITECH_SNAP__)
+-- +#if (defined(_WIN32) || defined(__MSYS__)) && !defined(APIENTRY) && !defined(__SCITECH_SNAP__)
+--  #ifndef WIN32_LEAN_AND_MEAN
+--  #define WIN32_LEAN_AND_MEAN 1
+--  #endif
+diff --git a/src/util/glheader.h b/src/util/glheader.h
+index 46022859652..a1d893ab0ea 100644
+--- a/src/util/glheader.h
++++ b/src/util/glheader.h
+@@ -35,7 +35,7 @@
+ 
+ 
+ #define GL_GLEXT_PROTOTYPES
+-#if defined(_WIN32) && !defined(__CYGWIN__)
++#if defined(__MSYS__) || defined(_WIN32) && !defined(__CYGWIN__)
+ /* Prevent glheader.h from including <windows.h> by defining APIENTRY */
+ #pragma push_macro("APIENTRY")
+ #ifndef APIENTRY
+@@ -44,10 +44,10 @@
+ #include "GL/gl.h"
+ #include "GL/glext.h"
+ #pragma pop_macro("APIENTRY")
+-#else /* !(defined(_WIN32) && !defined(__CYGWIN__)) */
++#else /* !(defined(__MSYS__) || defined(_WIN32) && !defined(__CYGWIN__)) */
+ #include "GL/gl.h"
+ #include "GL/glext.h"
+-#endif /* defined(_WIN32) && !defined(__CYGWIN__) */
++#endif /* defined(__MSYS__) || defined(_WIN32) && !defined(__CYGWIN__) */
+ 
+ /**
+  * Define GL_API, GL_APICALL and GL_APIENTRY to avoid MSVC/MinGW warnings
+-- 
+2.53.0.windows.2
+

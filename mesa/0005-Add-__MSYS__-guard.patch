@@ -1,0 +1,27 @@
+From 2fa13d6cf445335387bbc7ed7114b2aee7258597 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Wed, 9 Dec 2026 16:32:52 -0500
+Subject: Add __MSYS__ guard
+
+---
+ src/gallium/frontends/wgl/stw_device.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/gallium/frontends/wgl/stw_device.c b/src/gallium/frontends/wgl/stw_device.c
+index 26cbea23289..8c090d745d5 100644
+--- a/src/gallium/frontends/wgl/stw_device.c
++++ b/src/gallium/frontends/wgl/stw_device.c
+@@ -124,8 +124,10 @@ stw_init(const struct stw_winsys *stw_winsys)
+ {
+    static struct stw_device stw_dev_storage;
+ 
++#if !defined(__MSYS__)
+    if (debug_get_bool_option("WGL_DISABLE_ERROR_DIALOGS", false))
+       debug_disable_win32_error_dialogs();
++#endif
+ 
+    assert(!stw_dev);
+ 
+-- 
+2.53.0.windows.2
+

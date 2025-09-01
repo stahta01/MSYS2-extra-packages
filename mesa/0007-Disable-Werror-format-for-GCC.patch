@@ -1,0 +1,25 @@
+From db880e57d97fe4015c5905c815df020dee4aeaf8 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Thu, 10 Dec 2026 13:41:25 -0500
+Subject: Disable Werror=format for GCC
+
+---
+ meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/meson.build b/meson.build
+index 59d30c80221..0554c8c7659 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1432,7 +1432,7 @@ else
+   ]
+ 
+   # MinGW chokes on format specifiers and I can't get it all working
+-  if not (cc.get_argument_syntax() == 'gcc' and host_machine.system() == 'windows')
++  if not (cc.get_argument_syntax() == 'gcc')
+     _trial_c += ['-Werror=format', '-Wformat-security']
+     _trial_cpp += ['-Werror=format', '-Wformat-security']
+   endif
+-- 
+2.53.0.windows.2
+
