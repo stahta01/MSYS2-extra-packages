@@ -1,0 +1,25 @@
+From b36ec1e32b8e815ff74a10ea5bac4e7aba7ad2f5 Mon Sep 17 00:00:00 2001
+From: Jon Turney <jon.turney@dronecode.org.uk>
+Date: Wed, 18 Feb 2026 15:52:29 +0000
+Subject: Use Windows ABI blake3 variant on Cygwin, also
+
+---
+ src/util/blake3/meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/util/blake3/meson.build b/src/util/blake3/meson.build
+index 6b53daab6b3..a95c50b6fbf 100644
+--- a/src/util/blake3/meson.build
++++ b/src/util/blake3/meson.build
+@@ -5,7 +5,7 @@ files_blake3 = [
+ ]
+ blake3_defs = []
+ 
+-is_windows = host_machine.system() == 'windows'
++is_windows = host_machine.system() in ['windows', 'cygwin']
+ is_msvc = meson.get_compiler('c').get_id() == 'msvc'
+ cpu_family = host_machine.cpu_family()
+ 
+-- 
+2.53.0.windows.2
+
