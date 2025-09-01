@@ -1,0 +1,25 @@
+From 9cffcf6034295f4f81a5b972a78b724612155825 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Fri, 11 Dec 2026 20:13:13 -0500
+Subject: Add or host_machine.system() == 'cygwin'
+
+---
+ src/gfxstream/guest/meson.build | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/gfxstream/guest/meson.build b/src/gfxstream/guest/meson.build
+index 5134cc297af..77205686122 100644
+--- a/src/gfxstream/guest/meson.build
++++ b/src/gfxstream/guest/meson.build
+@@ -16,7 +16,7 @@ endif
+ gfxstream_guest_args = cpp_msvc_compat_args + soong_compat_cpp_args + ['-D_FILE_OFFSET_BITS=64']
+ 
+ # Our internal guest build
+-if host_machine.system() == 'windows'
++if host_machine.system() == 'windows' or host_machine.system() == 'cygwin'
+     gfxstream_guest_args += '-DWINDOWS_GUEST_BUILD'
+ elif host_machine.system() != 'fuchsia' and not with_platform_android and not with_gfxstream_emulated_android
+     gfxstream_guest_args += '-DLINUX_GUEST_BUILD'
+-- 
+2.53.0.windows.2
+
