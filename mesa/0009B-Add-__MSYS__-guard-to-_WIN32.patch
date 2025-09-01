@@ -1,0 +1,23 @@
+From 7af39ee501e8fa49fdf4267a830f1c254cd61bff Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Thu, 10 Dec 2026 08:05:51 -0500
+Subject: Add "__MSYS__" guard to "_WIN32"
+
+---
+
+diff --git a/src/gallium/drivers/d3d12/d3d12_fence.h b/src/gallium/drivers/d3d12/d3d12_fence.h
+index d6200cd7f8c..5e5d0fa48cb 100644
+--- a/src/gallium/drivers/d3d12/d3d12_fence.h
++++ b/src/gallium/drivers/d3d12/d3d12_fence.h
+@@ -32,7 +32,7 @@
+ constexpr uint64_t NsPerMs = 1000000;
+ constexpr uint64_t MaxTimeoutInNs = (uint64_t)UINT_MAX * NsPerMs;
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ inline void
+ d3d12_fence_close_event(HANDLE event, int fd)
+ {
+-- 
+2.53.0.windows.2
+

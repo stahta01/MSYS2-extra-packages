@@ -1,0 +1,25 @@
+From 43ab9abff30d7ab83cefb924e419d90a03698328 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Fri, 11 Dec 2026 23:29:52 -0500
+Subject: cast with (UINT64 *)
+
+---
+ src/gallium/drivers/d3d12/d3d12_screen.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/gallium/drivers/d3d12/d3d12_screen.cpp b/src/gallium/drivers/d3d12/d3d12_screen.cpp
+index a35cf50d019..b7703e492ed 100644
+--- a/src/gallium/drivers/d3d12/d3d12_screen.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_screen.cpp
+@@ -1309,7 +1309,7 @@ static int d3d12_fence_wait_multiple(struct pipe_screen *screen,
+ 
+    HRESULT hr = d3d12_screen(screen)->dev->SetEventOnMultipleFenceCompletion(
+       d3d12_fences.data(),
+-      fence_values.data(),
++      (UINT64 *)fence_values.data(),
+       num_fences,
+       wait_all ? D3D12_MULTIPLE_FENCE_WAIT_FLAG_ALL : D3D12_MULTIPLE_FENCE_WAIT_FLAG_ANY,
+       nullptr);
+-- 
+2.53.0.windows.2
+

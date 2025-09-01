@@ -1,0 +1,233 @@
+From d8fa823fe9afa3eca1427b399564087d9aba2b73 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Sat, 12 Dec 2026 16:23:30 -0500
+Subject: Add "__MSYS__" guard to "_WIN32"
+
+---
+ src/gallium/drivers/d3d12/d3d12_compiler.cpp       |  6 +++---
+ src/gallium/drivers/d3d12/d3d12_context.h          |  4 ++--
+ src/gallium/drivers/d3d12/d3d12_context_common.cpp |  6 +++---
+ .../drivers/d3d12/d3d12_context_graphics.cpp       |  2 +-
+ src/gallium/drivers/d3d12/d3d12_dxcore_screen.cpp  |  4 ++--
+ src/gallium/drivers/d3d12/d3d12_public.h           |  4 ++--
+ src/gallium/drivers/d3d12/d3d12_resource.cpp       | 14 +++++++-------
+ src/gallium/drivers/d3d12/d3d12_screen.cpp         | 12 ++++++------
+ src/gallium/drivers/d3d12/d3d12_video_buffer.cpp   |  6 +++---
+ 9 files changed, 29 insertions(+), 29 deletions(-)
+
+diff --git a/src/gallium/drivers/d3d12/d3d12_compiler.cpp b/src/gallium/drivers/d3d12/d3d12_compiler.cpp
+index 93d480d83ff..0319cfedd01 100644
+--- a/src/gallium/drivers/d3d12/d3d12_compiler.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_compiler.cpp
+@@ -46,7 +46,7 @@
+ 
+ #include <dxguids/dxguids.h>
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ #include "dxil_validator.h"
+ #endif
+ 
+@@ -145,7 +145,7 @@ compile_nir(struct d3d12_context *ctx, struct d3d12_shader_selector *sel,
+    opts.environment = DXIL_ENVIRONMENT_GL;
+    opts.shader_model_max = screen->max_shader_model;
+    opts.advanced_texture_ops = screen->opts14.AdvancedTextureOpsSupported;
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    opts.validator_version_max = dxil_get_validator_version(ctx->dxil_validator);
+ #endif
+ 
+@@ -187,7 +187,7 @@ compile_nir(struct d3d12_context *ctx, struct d3d12_shader_selector *sel,
+       shader->end_ubo_binding = nir->info.num_ubos - (shader->state_vars_used ? 1 : 0);
+    }
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    if (ctx->dxil_validator) {
+       if (!(d3d12_debug & D3D12_DEBUG_EXPERIMENTAL)) {
+          char *err;
+diff --git a/src/gallium/drivers/d3d12/d3d12_context.h b/src/gallium/drivers/d3d12/d3d12_context.h
+index 0bfa7cdcb29..bb093586b64 100644
+--- a/src/gallium/drivers/d3d12/d3d12_context.h
++++ b/src/gallium/drivers/d3d12/d3d12_context.h
+@@ -157,7 +157,7 @@ struct d3d12_shader_state {
+ struct blitter_context;
+ struct primconvert_context;
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ struct dxil_validator;
+ #endif
+ 
+@@ -280,7 +280,7 @@ struct d3d12_context {
+ #ifndef _GAMING_XBOX
+    ID3D12DeviceConfiguration *dev_config;
+ #endif
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    struct dxil_validator *dxil_validator;
+ #endif
+ 
+diff --git a/src/gallium/drivers/d3d12/d3d12_context_common.cpp b/src/gallium/drivers/d3d12/d3d12_context_common.cpp
+index 72f56b3707c..05f76467f92 100644
+--- a/src/gallium/drivers/d3d12/d3d12_context_common.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_context_common.cpp
+@@ -28,7 +28,7 @@
+ #include "d3d12_compiler.h"
+ #include "d3d12_compute_transforms.h"
+ #include "nir_to_dxil.h"
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ #include "dxil_validator.h"
+ #endif
+ #endif // HAVE_GALLIUM_D3D12_GRAPHICS
+@@ -120,9 +120,9 @@ d3d12_context_destroy(struct pipe_context *pctx)
+ 
+ #ifdef HAVE_GALLIUM_D3D12_GRAPHICS
+    if ((screen->max_feature_level >= D3D_FEATURE_LEVEL_11_0) && !(ctx->flags & PIPE_CONTEXT_MEDIA_ONLY)) {
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+       dxil_destroy_validator(ctx->dxil_validator);
+-#endif // _WIN32
++#endif // _WIN32 || __MSYS__
+ 
+ #ifndef _GAMING_XBOX
+       if (ctx->dev_config)
+diff --git a/src/gallium/drivers/d3d12/d3d12_context_graphics.cpp b/src/gallium/drivers/d3d12/d3d12_context_graphics.cpp
+index 430609d837c..d2a3276dd9b 100644
+--- a/src/gallium/drivers/d3d12/d3d12_context_graphics.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_context_graphics.cpp
+@@ -53,7 +53,7 @@
+ 
+ #include <string.h>
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ #include "dxil_validator.h"
+ #endif
+ 
+diff --git a/src/gallium/drivers/d3d12/d3d12_dxcore_screen.cpp b/src/gallium/drivers/d3d12/d3d12_dxcore_screen.cpp
+index 7bff5b8c140..f7f41a0a2ff 100644
+--- a/src/gallium/drivers/d3d12/d3d12_dxcore_screen.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_dxcore_screen.cpp
+@@ -72,7 +72,7 @@ choose_dxcore_adapter(IDXCoreAdapterFactory *factory, LUID *adapter_luid)
+    IDXCoreAdapterList *list = nullptr;
+    if (SUCCEEDED(factory->CreateAdapterList(1, &DXCORE_ADAPTER_ATTRIBUTE_D3D12_GRAPHICS, &list))) {
+ 
+-#ifndef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+       // Pick the user selected adapter if any
+       const char *adapter_name = os_get_option("MESA_D3D12_DEFAULT_ADAPTER_NAME");
+       if (adapter_name) {
+@@ -282,4 +282,4 @@ d3d12_create_dxcore_screen_from_d3d12_device(struct sw_winsys *winsys, IUnknown*
+ 
+    *out_adapter_luid = &screen->base.adapter_luid;
+    return &screen->base.base;
+-}
+\ No newline at end of file
++}
+diff --git a/src/gallium/drivers/d3d12/d3d12_public.h b/src/gallium/drivers/d3d12/d3d12_public.h
+index 95b6a61552f..2d9a0ae4c6d 100644
+--- a/src/gallium/drivers/d3d12/d3d12_public.h
++++ b/src/gallium/drivers/d3d12/d3d12_public.h
+@@ -28,7 +28,7 @@ struct pipe_screen;
+ struct sw_winsys;
+ typedef struct _LUID LUID;
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ #include <unknwn.h>
+ #endif
+ 
+@@ -36,7 +36,7 @@ typedef struct _LUID LUID;
+ extern "C" {
+ #endif
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ struct pipe_screen *
+ d3d12_create_dxgi_screen(struct sw_winsys *winsys, LUID *adapter_luid);
+ 
+diff --git a/src/gallium/drivers/d3d12/d3d12_resource.cpp b/src/gallium/drivers/d3d12/d3d12_resource.cpp
+index 458f5cf45dc..31985a71ac9 100644
+--- a/src/gallium/drivers/d3d12/d3d12_resource.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_resource.cpp
+@@ -636,7 +636,7 @@ d3d12_resource_from_handle(struct pipe_screen *pscreen,
+    }
+ #endif
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    HANDLE d3d_handle_to_close = nullptr;
+    if (handle->type == WINSYS_HANDLE_TYPE_WIN32_NAME) {
+       screen->dev->OpenSharedHandleByName((LPCWSTR)handle->name, GENERIC_ALL, &d3d_handle_to_close);
+@@ -665,7 +665,7 @@ d3d12_resource_from_handle(struct pipe_screen *pscreen,
+       screen->dev->OpenSharedHandle(d3d_handle, IID_PPV_ARGS(&d3d12_res));
+    }
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    if (d3d_handle_to_close) {
+       CloseHandle(d3d_handle_to_close);
+    }
+@@ -1089,7 +1089,7 @@ d3d12_memobj_create_from_handle(struct pipe_screen *pscreen, struct winsys_handl
+       HANDLE d3d_handle = (HANDLE)(intptr_t)handle->handle;
+ #endif
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+       HANDLE d3d_handle_to_close = nullptr;
+       if (handle->type == WINSYS_HANDLE_TYPE_WIN32_NAME) {
+          screen->dev->OpenSharedHandleByName((LPCWSTR) handle->name, GENERIC_ALL, &d3d_handle_to_close);
+@@ -1105,7 +1105,7 @@ d3d12_memobj_create_from_handle(struct pipe_screen *pscreen, struct winsys_handl
+ 
+    screen->dev->OpenSharedHandle(d3d_handle, IID_PPV_ARGS(&obj));
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    if (d3d_handle_to_close) {
+       CloseHandle(d3d_handle_to_close);
+    }
+diff --git a/src/gallium/drivers/d3d12/d3d12_screen.cpp b/src/gallium/drivers/d3d12/d3d12_screen.cpp
+index 3f30c7a61e5..00ed02a4b9d 100644
+--- a/src/gallium/drivers/d3d12/d3d12_screen.cpp
++++ b/src/gallium/drivers/d3d12/d3d12_screen.cpp
+@@ -746,7 +746,7 @@ d3d12_flush_frontbuffer(struct pipe_screen * pscreen,
+       winsys->displaytarget_unmap(winsys, res->dt);
+    }
+ 
+-#if defined(_WIN32) && !defined(_GAMING_XBOX) && defined(HAVE_GALLIUM_D3D12_GRAPHICS)
++#if (defined(_WIN32) || defined(__MSYS__)) && !defined(_GAMING_XBOX) && defined(HAVE_GALLIUM_D3D12_GRAPHICS)
+    // WindowFromDC is Windows-only, and this method requires an HWND, so only use it on Windows
+    ID3D12SharingContract *sharing_contract;
+    if (SUCCEEDED(screen->cmdqueue->QueryInterface(IID_PPV_ARGS(&sharing_contract)))) {
+@@ -860,7 +860,7 @@ static ID3D12Device3 *
+ create_device(util_dl_library *d3d12_mod, IUnknown *adapter, ID3D12DeviceFactory *factory)
+ {
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    if (d3d12_debug & D3D12_DEBUG_EXPERIMENTAL)
+ #endif
+    {
+@@ -1211,7 +1211,7 @@ d3d12_screen_get_fd(struct pipe_screen *pscreen)
+       return -1;
+ }
+ 
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+ static void* d3d12_fence_get_win32_handle(struct pipe_screen *pscreen,
+                                           struct pipe_fence_handle *fence_handle,
+                                           uint64_t *fence_value)
+@@ -1416,7 +1416,7 @@ d3d12_init_screen_base(struct d3d12_screen *screen, struct sw_winsys *winsys, LU
+    screen->base.fence_wait_multiple = d3d12_fence_wait_multiple;
+    screen->base.interop_query_device_info = d3d12_interop_query_device_info;
+    screen->base.interop_export_object = d3d12_interop_export_object;
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__MSYS__)
+    screen->base.fence_get_win32_handle = d3d12_fence_get_win32_handle;
+    screen->base.fence_get_win32_event = d3d12_fence_get_win32_event;
+ #endif
+-- 
+2.53.0.windows.2
+

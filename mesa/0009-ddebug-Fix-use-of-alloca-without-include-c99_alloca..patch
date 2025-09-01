@@ -1,0 +1,24 @@
+From 15c61cc47cbac4ab27f5e4cc8a6bb55c4f95c508 Mon Sep 17 00:00:00 2001
+From: Jon Turney <jon.turney@dronecode.org.uk>
+Date: Thu, 30 Apr 2026 17:05:55 +0100
+Subject: ddebug: Fix use of alloca() without #include "c99_alloca.h"
+
+---
+ src/gallium/auxiliary/driver_ddebug/dd_draw.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/gallium/auxiliary/driver_ddebug/dd_draw.c b/src/gallium/auxiliary/driver_ddebug/dd_draw.c
+index c329f8407c1..a846486e971 100644
+--- a/src/gallium/auxiliary/driver_ddebug/dd_draw.c
++++ b/src/gallium/auxiliary/driver_ddebug/dd_draw.c
+@@ -40,6 +40,7 @@
+ #include "util/os_time.h"
+ #include <inttypes.h>
+ #include "util/detect.h"
++#include "c99_alloca.h"
+ 
+ void
+ dd_get_debug_filename_and_mkdir(char *buf, size_t buflen, bool verbose)
+-- 
+2.53.0.windows.2
+
