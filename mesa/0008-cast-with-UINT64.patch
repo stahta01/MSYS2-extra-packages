@@ -1,0 +1,76 @@
+From 63b37128ab9ba5bad681594e202f33414dc59fbc Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Fri, 11 Dec 2026 19:31:24 -0500
+Subject: cast with (UINT64 *)
+
+---
+ src/microsoft/vulkan/dzn_cmd_buffer.c | 2 +-
+ src/microsoft/vulkan/dzn_device.c     | 2 +-
+ src/microsoft/vulkan/dzn_image.c      | 4 ++--
+ src/microsoft/vulkan/dzn_sync.c       | 2 +-
+ 4 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/microsoft/vulkan/dzn_cmd_buffer.c b/src/microsoft/vulkan/dzn_cmd_buffer.c
+index 432a5c89a6c..d52782d0f7d 100644
+--- a/src/microsoft/vulkan/dzn_cmd_buffer.c
++++ b/src/microsoft/vulkan/dzn_cmd_buffer.c
+@@ -4336,7 +4336,7 @@ dzn_CmdCopyImage2(VkCommandBuffer commandBuffer,
+          ID3D12Device1_GetCopyableFootprints(dev, &src->desc,
+                                              0, 1, 0,
+                                              NULL, NULL, NULL,
+-                                             &region_size);
++                                             (UINT64 *)&region_size);
+          max_size = MAX2(max_size, region_size * region->extent.depth);
+       }
+ 
+diff --git a/src/microsoft/vulkan/dzn_device.c b/src/microsoft/vulkan/dzn_device.c
+index 53b2faba945..7ec2b4a7a18 100644
+--- a/src/microsoft/vulkan/dzn_device.c
++++ b/src/microsoft/vulkan/dzn_device.c
+@@ -514,7 +514,7 @@ dzn_physical_device_cache_caps(struct dzn_physical_device *pdev)
+       return false;
+ 
+    uint64_t ts_freq = 0;
+-   HRESULT hr = ID3D12CommandQueue_GetTimestampFrequency(cmdqueue, &ts_freq);
++   HRESULT hr = ID3D12CommandQueue_GetTimestampFrequency(cmdqueue, (UINT64 *)&ts_freq);
+    ID3D12CommandQueue_Release(cmdqueue);
+    if (FAILED(hr) || !ts_freq)
+       return false;
+diff --git a/src/microsoft/vulkan/dzn_image.c b/src/microsoft/vulkan/dzn_image.c
+index dab0d817f63..6ce700001f7 100644
+--- a/src/microsoft/vulkan/dzn_image.c
++++ b/src/microsoft/vulkan/dzn_image.c
+@@ -186,7 +186,7 @@ dzn_image_create(struct dzn_device *device,
+       };
+       D3D12_PLACED_SUBRESOURCE_FOOTPRINT footprint;
+       uint64_t size = 0;
+-      ID3D12Device1_GetCopyableFootprints(device->dev, &tmp_desc, 0, 1, 0, &footprint, NULL, NULL, &size);
++      ID3D12Device1_GetCopyableFootprints(device->dev, &tmp_desc, 0, 1, 0, &footprint, NULL, NULL, (UINT64 *)&size);
+ 
+       image->linear.row_stride = footprint.Footprint.RowPitch;
+       image->linear.size = size;
+@@ -968,7 +968,7 @@ dzn_GetImageSubresourceLayout(VkDevice _device,
+                                          0, // base-offset?
+                                          &footprint,
+                                          &num_rows, &row_size,
+-                                         &total_size);
++                                         (UINT64 *)&total_size);
+ 
+       layout->offset = footprint.Offset;
+       layout->rowPitch = footprint.Footprint.RowPitch;
+diff --git a/src/microsoft/vulkan/dzn_sync.c b/src/microsoft/vulkan/dzn_sync.c
+index 782de523c36..4ce54a82265 100644
+--- a/src/microsoft/vulkan/dzn_sync.c
++++ b/src/microsoft/vulkan/dzn_sync.c
+@@ -168,7 +168,7 @@ dzn_sync_wait(struct vk_device *device,
+ 
+    if (FAILED(ID3D12Device1_SetEventOnMultipleFenceCompletion(ddev->dev,
+                                                               fences,
+-                                                              values,
++                                                              (UINT64 *)values,
+                                                               wait_count,
+                                                               flags,
+                                                               event))) {
+-- 
+2.53.0.windows.2
+

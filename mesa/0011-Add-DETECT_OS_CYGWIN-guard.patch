@@ -1,0 +1,25 @@
+From b1305e24ad8af115c557107bd2f1cb4c9f2ccf7c Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Sat, 12 Dec 2026 18:12:18 -0500
+Subject: Add DETECT_OS_CYGWIN guard
+
+---
+ src/gfxstream/guest/vulkan_enc/ResourceTracker.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/gfxstream/guest/vulkan_enc/ResourceTracker.cpp b/src/gfxstream/guest/vulkan_enc/ResourceTracker.cpp
+index e3fb2bfd06f..718f45d0550 100644
+--- a/src/gfxstream/guest/vulkan_enc/ResourceTracker.cpp
++++ b/src/gfxstream/guest/vulkan_enc/ResourceTracker.cpp
+@@ -49,7 +49,7 @@ PERFETTO_DEFINE_CATEGORIES(perfetto::Category(GFXSTREAM_TRACE_DEFAULT_CATEGORY))
+ 
+ #include "vk_util.h"
+ 
+-#if DETECT_OS_LINUX
++#if DETECT_OS_LINUX || DETECT_OS_CYGWIN
+ #include <drm_fourcc.h>
+ #endif
+ 
+-- 
+2.53.0.windows.2
+

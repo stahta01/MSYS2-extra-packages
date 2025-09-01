@@ -1,0 +1,51 @@
+From 34d9c9f13b13e9391ac92ebecf22d1af77699156 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Fri, 11 Dec 2026 19:03:05 -0500
+Subject: Fix glapi symbol export
+
+---
+ src/mesa/glapi/glapi/glapi.h            | 6 ++++++
+ src/mesa/glapi/shared-glapi/meson.build | 6 ++++++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/src/mesa/glapi/glapi/glapi.h b/src/mesa/glapi/glapi/glapi.h
+index 14575cc370c..ad8955fc891 100644
+--- a/src/mesa/glapi/glapi/glapi.h
++++ b/src/mesa/glapi/glapi/glapi.h
+@@ -56,6 +56,12 @@ extern "C" {
+ 
+ #ifdef _WIN32
+ #  define _GLAPI_EXPORT
++#  elif defined(__MSYS__)
++#    ifdef _GLAPI_DLL_EXPORTS
++#      define _GLAPI_EXPORT __declspec(dllexport)
++#    else
++#      define _GLAPI_EXPORT
++#    endif
+ #elif defined(__GNUC__)
+ #  define _GLAPI_EXPORT __attribute__((visibility("default")))
+ #else
+diff --git a/src/mesa/glapi/shared-glapi/meson.build b/src/mesa/glapi/shared-glapi/meson.build
+index 6aea4dd8095..22e27ab6f3f 100644
+--- a/src/mesa/glapi/shared-glapi/meson.build
++++ b/src/mesa/glapi/shared-glapi/meson.build
+@@ -10,10 +10,16 @@ shared_glapi_mapi_tmp_h = custom_target(
+   capture : true,
+ )
+ 
++_glapi_c_args = []
++if with_platform_windows or host_machine.system() == 'cygwin'
++  _glapi_c_args += ['-D_GLAPI_DLL_EXPORTS']
++endif
++
+ libglapi = static_library(
+   'glapi',
+   ['core.c', shared_glapi_mapi_tmp_h],
+   c_args : [
++    _glapi_c_args,
+     c_msvc_compat_args,
+     '-DMAPI_MODE_SHARED_GLAPI',
+     gcc_lto_quirk,
+-- 
+2.53.0.windows.2
+
