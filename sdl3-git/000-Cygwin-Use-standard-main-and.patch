@@ -1,0 +1,63 @@
+From 50b4a0b1490df2ae9b2b101402a7650d3d655adf Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Tue, 24 Nov 2026 00:19:59 -0500
+Subject: Cygwin: Use standard main() and
+
+skip three tests in testprocess.
+
+[sdl-ci-filter cygwin]
+[sdl-ci-filter msys2-*]
+[sdl-ci-filter msvc-*]
+[sdl-ci-filter ngage]
+[sdl-ci-filter steamrt4]
+---
+ include/SDL3/SDL_main_impl.h | 2 +-
+ test/testprocess.c           | 6 +++---
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/include/SDL3/SDL_main_impl.h b/include/SDL3/SDL_main_impl.h
+index 37442aa87..38d224754 100644
+--- a/include/SDL3/SDL_main_impl.h
++++ b/include/SDL3/SDL_main_impl.h
+@@ -77,7 +77,7 @@
+             /* Private platforms may have their own ideas about entry points. */
+             #include "SDL_main_impl_private.h"
+ 
+-        #elif defined(SDL_PLATFORM_WINDOWS)
++        #elif defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN)
+ 
+             /* these defines/typedefs are needed for the WinMain() definition */
+             #ifndef WINAPI
+diff --git a/test/testprocess.c b/test/testprocess.c
+index 6721e2015..2663cfd69 100644
+--- a/test/testprocess.c
++++ b/test/testprocess.c
+@@ -820,7 +820,7 @@ static int process_testNonExistingExecutable(void *arg)
+ 
+ static int process_testBatBadButVulnerability(void *arg)
+ {
+-#ifndef SDL_PLATFORM_WINDOWS
++#if !(defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN))
+     SDLTest_AssertPass("The BatBadBut vulnerability only applied to Windows");
+     return TEST_SKIPPED;
+ #else
+@@ -983,7 +983,7 @@ cleanup:
+ 
+ static int process_testWindowsCmdline(void *arg)
+ {
+-#ifndef SDL_PLATFORM_WINDOWS
++#if !(defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN))
+     SDLTest_AssertPass("SDL_PROP_PROCESS_CREATE_CMDLINE_STRING only works on Windows");
+     return TEST_SKIPPED;
+ #else
+@@ -1080,7 +1080,7 @@ failed:
+ 
+ static int process_testWindowsCmdlinePrecedence(void *arg)
+ {
+-#ifndef SDL_PLATFORM_WINDOWS
++#if !(defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN))
+     SDLTest_AssertPass("SDL_PROP_PROCESS_CREATE_CMDLINE_STRING only works on Windows");
+     return TEST_SKIPPED;
+ #else
+-- 
+2.53.0.windows.2
