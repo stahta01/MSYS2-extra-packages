@@ -9,14 +9,12 @@ Subject: Add support for MSYS
 [sdl-ci-filter ngage]
 [sdl-ci-filter steamrt4]
 ---
- CMakeLists.txt                      | 16 ++++++++--------
+ CMakeLists.txt                      | 14 ++++++++--------
  include/SDL3/SDL_egl.h              |  2 +-
  include/SDL3/SDL_opengl.h           |  6 +++---
  include/SDL3/SDL_opengl_glext.h     |  2 +-
  include/SDL3/SDL_platform_defines.h |  9 +++++++++
  src/hidapi/windows/hid.c            |  2 +-
- src/io/SDL_iostream.c               | 14 +++++++-------
- src/io/SDL_iostream_c.h             |  2 +-
  src/video/khronos/EGL/eglplatform.h |  2 +-
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
@@ -70,8 +68,7 @@ index a3b95f8da..5e68fd2ce 100644
  endif()
  
  sdl_sources("${SDL3_SOURCE_DIR}/src/process/SDL_process.c")
--if(WINDOWS)
-+if(WINDOWS OR MSYS)
+ if(WINDOWS)
    sdl_glob_sources(
      "${SDL3_SOURCE_DIR}/src/process/windows/*.c"
      "${SDL3_SOURCE_DIR}/src/process/windows/*.h"
@@ -159,80 +156,6 @@ index 3a7c8c6cf..e8f06eda8 100644
  #if (defined(_WIN32) || defined(SDL_PLATFORM_CYGWIN)) && !defined(__NGAGE__)
  
  /**
-diff --git a/src/io/SDL_iostream.c b/src/io/SDL_iostream.c
-index d32c04b81..b68290b79 100644
---- a/src/io/SDL_iostream.c
-+++ b/src/io/SDL_iostream.c
-@@ -20,7 +20,7 @@
- */
- #include "SDL_internal.h"
- 
--#if defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN)
-+#if defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__)
- #include "../core/windows/SDL_windows.h"
- #else
- #include <unistd.h>
-@@ -62,7 +62,7 @@ struct SDL_IOStream
- #include "../core/android/SDL_android.h"
- #endif
- 
--#if defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN)
-+#if defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__)
- 
- typedef struct IOStreamWindowsData
- {
-@@ -561,9 +561,9 @@ SDL_IOStream *SDL_IOFromFD(int fd, bool autoclose)
- 
-     return iostr;
- }
--#endif // defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN)
-+#endif // defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__)
- 
--#if defined(HAVE_STDIO_H) && !(defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN))
-+#if defined(HAVE_STDIO_H) && !(defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__))
- 
- // Functions to read/write stdio file pointers. Not used for windows.
- 
-@@ -760,7 +760,7 @@ SDL_IOStream *SDL_IOFromFP(FILE *fp, bool autoclose)
- 
-     return iostr;
- }
--#endif // defined(HAVE_STDIO_H) && !(defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN))
-+#endif // defined(HAVE_STDIO_H) && !(defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__))
- 
- // Functions to read/write memory pointers
- 
-@@ -854,7 +854,7 @@ static bool SDLCALL mem_close(void *userdata)
- // Functions to create SDL_IOStream structures from various data sources
- 
- // private platforms might define SKIP_STDIO_DIR_TEST in their build configs, too.
--#if (defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN)) || defined(SDL_PLATFORM_EMSCRIPTEN)
-+#if (defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__)) || defined(SDL_PLATFORM_EMSCRIPTEN)
- #define SKIP_STDIO_DIR_TEST 1
- #endif
- 
-@@ -991,7 +991,7 @@ SDL_IOStream *SDL_IOFromFile(const char *file, const char *mode)
-         iostr = SDL_IOFromFP(fp, true);
-     }
- 
--#elif defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN)
-+#elif defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__)
-     HANDLE handle = windows_file_open(file, mode);
-     if (handle != INVALID_HANDLE_VALUE) {
-         iostr = SDL_IOFromHandle(handle, mode, true);
-diff --git a/src/io/SDL_iostream_c.h b/src/io/SDL_iostream_c.h
-index be955e89a..65384a6fd 100644
---- a/src/io/SDL_iostream_c.h
-+++ b/src/io/SDL_iostream_c.h
-@@ -23,7 +23,7 @@
- #ifndef SDL_iostream_c_h_
- #define SDL_iostream_c_h_
- 
--#if defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN)
-+#if defined(SDL_PLATFORM_WINDOWS) && !defined(SDL_PLATFORM_CYGWIN) || defined(__MSYS__)
- SDL_IOStream *SDL_IOFromHandle(HANDLE handle, const char *mode, bool autoclose);
- #else
- #if defined(HAVE_STDIO_H)
 diff --git a/src/video/khronos/EGL/eglplatform.h b/src/video/khronos/EGL/eglplatform.h
 index 6786afd90..3dcf20611 100644
 --- a/src/video/khronos/EGL/eglplatform.h
