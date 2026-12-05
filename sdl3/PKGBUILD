@@ -3,7 +3,7 @@
 
 pkgname=sdl3
 pkgver=3.4.22
-pkgrel=1
+pkgrel=2
 pkgdesc="A library for portable low-level access to a video framebuffer, audio output, mouse, and keyboard (Version 3)"
 arch=('i686' 'x86_64')
 url="https://www.libsdl.org"
@@ -17,7 +17,7 @@ source=("https://github.com/libsdl-org/SDL/releases/download/release-${pkgver}/S
         '003-Add-support-for-MSYS.patch')
 sha512sums=('929dc9e8b8ef75eed1a54cb8d9cecdcf6b47e56851ae47323499361cef96d5f1469a4f7109d9fe37fa50c83737972957e974a3309764a07e78dfd973f89ee447'
             'SKIP'
-            '730d46c565c724f60c53959532d2927b8c4f484564b0ce05485e2f4d4a9eff0bf0dfda3216e1f9bff8b42057e20680c782064bbc84984d903a57f49e4c9699b3'
+            '5592ec41c2e14cfaf0be3860b2ce28d490b352e8db6f58d5afa2c66e8aee1e7581c4a2068624e6f2a40b95f54e43a3e350e9848e5438ae010228e940ffeaee90'
             '8ed02a5d4809bef55d36cb41152e2621e5b4e34bd11318115bec11f76a3cabbe4621e2a981e1a23d4051e5d9c71cb412405443a909dafc644987c536a18d6b29'
             '524ac46c0ab3e7195481566998edf1193fae27460a6e77075d53c896d7fbd78e90da3ee2ac746440356724b9aaa9cbf7136acd440ac666b705fbd7438d7470e6'
             '801e69819cce8da554d51fd3615d5565b5789abedac376e21969bb732791196ff33ba5df95238afb61a473200498cb709ba4f64b3ddf7d65640ffa5b0eb8dbb5')
@@ -49,7 +49,7 @@ build() {
 check(){
   cd "${srcdir}/build-${MSYSTEM_CARCH}"
 
-  ctest -VV || true
+  ctest -VV #|| true
 }
 
 package() {
