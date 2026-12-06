@@ -1,0 +1,26 @@
+# contributer: Alexander F. Rødseth <xyproto@archlinux.org>
+
+pkgname=tinyxxd
+pkgver=1.3.17
+pkgrel=1
+pkgdesc='Standalone version of the hex dump utility that comes with ViM'
+arch=('i686' 'x86_64')
+url='https://github.com/xyproto/tinyxxd'
+provides=(xxd)
+conflicts=(xxd)
+license=(GPL-2.0-only MIT)
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.xz")
+b2sums=('730b8608dcf66744e8baeb29e1645ec0ab03422218d9b9fe4e197cd6f85a5d09d34933759898ae733ccea528db94756d85d5a82992985cf92a30dc09d7251849')
+
+build() {
+  make -C $pkgname-$pkgver
+}
+
+package() {
+  cd $pkgname-$pkgver
+  DESTDIR="$pkgdir" make install
+  install -Dm644 $pkgname.1 "$pkgdir/usr/share/man/man1/$pkgname.1"
+  install -Dm644 AUTHORS.md "$pkgdir/usr/share/licenses/$pkgname/AUTHORS.md"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  #ln -s /usr/bin/tinyxxd "$pkgdir/usr/bin/xxd"
+}
