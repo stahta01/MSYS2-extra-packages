@@ -1,0 +1,23 @@
+_basename=sokoban
+_realname=syasokoban
+pkgname="${_realname}"
+pkgbase="${_realname}"
+pkgver=2.0.3
+pkgrel=1
+pkgdesc='Yet another implementation of the Japanese warehouse keeper game Sokoban'
+arch=('i686' 'x86_64')
+url='https://github.com/claudiofsr/sokoban' # upstream url https://github.com/davidjoffe/sokoban
+license=('spdx:BSD-2-Clause')
+makedepends=('gcc' 'make' 'sdl3')
+source=("https://github.com/claudiofsr/sokoban/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('613d4eb604ae7d2dbda61dafbd0756233a8bad97aec1de6df97243b2cb3baef1')
+
+build() {
+  cd "${_basename}-${pkgver}"
+  make clean && make
+}
+
+package() {
+  cd "${_basename}-${pkgver}"
+  PREFIX=/usr DESTDIR="${pkgdir}" make install
+}
