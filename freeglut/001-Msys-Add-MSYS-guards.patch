@@ -1,0 +1,77 @@
+From 321d5006ef4c1c4f4069ed58eb4c3dc8232a1c61 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Sun, 6 Dec 2026 13:56:54 -0500
+Subject: Msys: Add MSYS guards
+
+---
+ CMakeLists.txt | 14 +++++++-------
+ 1 file changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7338504..2dc2c04 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -73,13 +73,13 @@ ELSE()
+ ENDIF()
+ 
+ # option to build either as "glut" (ON) or "freeglut" (OFF)
+-IF(WIN32)
++IF(WIN32 OR MSYS)
+     OPTION(FREEGLUT_REPLACE_GLUT "Be a replacement for GLUT" OFF)
+ ELSE()
+     OPTION(FREEGLUT_REPLACE_GLUT "Be a replacement for GLUT" ON)
+ ENDIF()
+ 
+-IF(NOT WIN32)
++IF(NOT (WIN32 OR MSYS))
+     # Wayland support
+     OPTION(FREEGLUT_WAYLAND "Use Wayland (no X11)" OFF)
+ ENDIF()
+@@ -159,7 +159,7 @@ ELSE()
+     )
+ ENDIF()
+ 
+-IF(WIN32)
++IF(WIN32 OR MSYS)
+     LIST(APPEND FREEGLUT_SRCS
+         src/mswin/fg_cursor_mswin.c
+         src/mswin/fg_display_mswin.c
+@@ -341,7 +341,7 @@ ENDIF()
+ 
+ INCLUDE(CheckIncludeFiles)
+ 
+-IF(UNIX AND NOT(ANDROID OR BLACKBERRY OR FREEGLUT_WAYLAND OR OGC OR FREEGLUT_COCOA))
++IF(UNIX AND NOT(ANDROID OR BLACKBERRY OR FREEGLUT_WAYLAND OR OGC OR FREEGLUT_COCOA OR MSYS))
+     FIND_PACKAGE(X11 REQUIRED)
+     INCLUDE_DIRECTORIES(${X11_X11_INCLUDE_PATH})
+     LIST(APPEND LIBS ${X11_X11_LIB})
+@@ -476,7 +476,7 @@ IF(FREEGLUT_WAYLAND)
+ ENDIF()
+ 
+ # lib m for math, not needed on windows
+-IF (NOT WIN32)
++IF (NOT (WIN32 OR MSYS))
+     # For compilation:
+     LIST(APPEND LIBS m)
+     # For CHECK_FUNCTION_EXISTS:
+@@ -761,7 +761,7 @@ ADD_DEMO(CallbackMaker   progs/demos/CallbackMaker/CallbackMaker.c)
+ ADD_DEMO(Fractals        progs/demos/Fractals/fractals.c)
+ ADD_DEMO(Fractals_random progs/demos/Fractals_random/fractals_random.c)
+ ADD_DEMO(Lorenz          progs/demos/Lorenz/lorenz.c)
+-IF (NOT WIN32)
++IF (NOT (WIN32 OR MSYS))
+     ADD_DEMO(One             progs/demos/One/one.c)
+ ELSE()
+     ADD_DEMO(One             progs/demos/One/one.c
+@@ -795,7 +795,7 @@ ADD_DEMO(cursors         progs/demos/cursors/cursors.c)
+ 
+ # pkg-config support, to install at $(libdir)/pkgconfig
+ # Define static build dependencies
+-IF(WIN32)
++IF(WIN32 OR MSYS)
+   SET(PC_LIBS_PRIVATE "-lopengl32 -lwinmm -lgdi32")
+ ELSEIF(FREEGLUT_GLES)
+   IF(ANDROID)
+-- 
+2.53.0.windows.2
+
