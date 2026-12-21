@@ -18,14 +18,19 @@ source=("https://sourceforge.net/projects/glew/files/glew/${pkgver}/${_realname}
         '003-Msys-Skip-GL-glxew.h.patch'
         '004-Msys-Add-__MSYS__-guards.patch'
         '005-Msys-Add-Msys-code.patch'
-        '006-Msys-Add-__MSYS__-guard.patch')
+        '006-Msys-Add-__MSYS__-guard.patch'
+        '007-Add-__MSYS__-guard.patch'
+        '008-Add-MSYS-cmake-guard.patch'
+        '009-Add-target_link_libraries-glew-LINK_PRIVATE-lgdi32.patch')
 sha256sums=('b64790f94b926acd7e8f84c5d6000a86cb43967bd1e688b03089079799c9e889'
             '05342a43387fbe177bf1d595516e321c61673c19eb6dd5363b0d8dd72be85241'
             '81521d13b16de5d0ce75c7d910d876f37fb7e8d2a149ca05f58d40de402ddce7'
             '75383405d87ddc077a4bf0c40d155553daf9d3e77d62f87926795bb2caa88d94'
             '932d77736b75ea3e39ea49596ebe43b7f641bbf537ccab715acb6510cee0fa97'
-            'acec260241eca8cbc4744d8e028eeca5b50556a90cf83bd2bb22cccb03eb6ea8')
-
+            'acec260241eca8cbc4744d8e028eeca5b50556a90cf83bd2bb22cccb03eb6ea8'
+            'fc6774a56f5407092de5f1191f33f089167f145b56059fe09458c2627b609054'
+            '7bb8422bf94f41ce688b697498b3f09485dce43abdbad65188b331d874e14c5d'
+            '9f66e0c8326e00031b6f50d8e80cad1c0b2c6fdf99792eba822f2bcc2506090d')
 prepare() {
   cd "${srcdir}/${_realname}-${pkgver}"
 
@@ -34,19 +39,28 @@ prepare() {
   patch -p1 -i "${srcdir}"/004-Msys-Add-__MSYS__-guards.patch
   patch -p1 -i "${srcdir}"/005-Msys-Add-Msys-code.patch
   patch -p1 -i "${srcdir}"/006-Msys-Add-__MSYS__-guard.patch
+  patch -p1 -i "${srcdir}"/007-Add-__MSYS__-guard.patch
+  patch -p1 -i "${srcdir}"/008-Add-MSYS-cmake-guard.patch
+  patch -p1 -i "${srcdir}"/009-Add-target_link_libraries-glew-LINK_PRIVATE-lgdi32.patch
 }
 
 build() {
   mkdir -p "${srcdir}"/build-${MSYSTEM_CARCH} && cd "${srcdir}/build-${MSYSTEM_CARCH}"
 
+# -DCMAKE_LINKER=/usr/bin/gcc.exe \
+
+  SYSTEM=msys \
   ${MSYSTEM_PREFIX}/bin/cmake \
       -G"Unix Makefiles" \
+      -DCMAKE_VERBOSE_MAKEFILE=ON \
       -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
       -DCMAKE_INSTALL_PREFIX=${MSYSTEM_PREFIX} \
       -DGLEW_X11=NO \
       ../${_realname}-${pkgver}/build/cmake
 
-  make
+  SYSTEM=MSYS \
+  GL_LDFLAGS="-lopengl32 -lgdi32 -luser32 -lkernel32" \
+  make # || make --just-print && false
 }
 
 package () {

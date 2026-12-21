@@ -1,0 +1,157 @@
+From 31bc195361f896809a3ab081ced1ac2618c92c44 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Sat, 19 Dec 2026 11:00:44 -0500
+Subject: Add __MSYS__ guard
+
+---
+ include/GL/glew.h |  2 +-
+ src/glew.c        |  4 ++--
+ src/glewinfo.c    | 12 ++++++------
+ src/visualinfo.c  | 10 +++++-----
+ 4 files changed, 14 insertions(+), 14 deletions(-)
+
+diff --git a/include/GL/glew.h b/include/GL/glew.h
+index 90c285e..11e0f79 100644
+--- a/include/GL/glew.h
++++ b/include/GL/glew.h
+@@ -113,7 +113,7 @@
+ #define __gl_glext_h_
+ #define __gl_ATI_h_
+ 
+-#if defined(_WIN32)
++#if defined(_WIN32) || defined(__MSYS__)
+ 
+ /*
+  * GLEW does not include <windows.h> to avoid name space pollution.
+diff --git a/src/glew.c b/src/glew.c
+index 56b8aac..fddbe6a 100644
+--- a/src/glew.c
++++ b/src/glew.c
+@@ -49,7 +49,7 @@
+ #  endif
+ #elif defined(GLEW_EGL)
+ #  include <GL/eglew.h>
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+ /*
+  * If NOGDI is defined, wingdi.h won't be included by windows.h, and thus
+  * wglGetProcAddress won't be declared. It will instead be implicitly declared,
+@@ -23758,7 +23758,7 @@ GLenum GLEWAPIENTRY glewInit (void)
+   return eglewInit(getCurrentDisplay());
+ #elif defined(GLEW_OSMESA) || defined(__ANDROID__) || defined(__native_client__) || defined(__HAIKU__)
+   return r;
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+   return wglewInit();
+ #elif !defined(__APPLE__) || defined(GLEW_APPLE_GLX) /* _UNIX */
+   return glxewInit();
+diff --git a/src/glewinfo.c b/src/glewinfo.c
+index a32b90b..195692d 100644
+--- a/src/glewinfo.c
++++ b/src/glewinfo.c
+@@ -44,7 +44,7 @@
+ #define APIENTRY
+ #endif
+ #include <GL/osmesa.h>
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+ #include <GL/wglew.h>
+ #elif !defined(__APPLE__) && !defined(__HAIKU__) || defined(GLEW_APPLE_GLX)
+ #include <GL/glxew.h>
+@@ -66,7 +66,7 @@ struct createParams
+ {
+ #if defined(GLEW_OSMESA)
+ #elif defined(GLEW_EGL)
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+   int         pixelformat;
+ #elif !defined(__APPLE__) && !defined(__HAIKU__) || defined(GLEW_APPLE_GLX)
+   const char* display;
+@@ -19104,7 +19104,7 @@ int main (int argc, char** argv)
+   {
+ #if defined(GLEW_OSMESA)
+ #elif defined(GLEW_EGL)
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+     -1,  /* pixelformat */
+ #elif !defined(__HAIKU__) && !defined(__APPLE__) || defined(GLEW_APPLE_GLX)
+     "",  /* display */
+@@ -19183,7 +19183,7 @@ int main (int argc, char** argv)
+   fprintf(f, "GLEW version %s\n", glewGetString(GLEW_VERSION));
+ #if defined(GLEW_OSMESA)
+ #elif defined(GLEW_EGL)
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+   fprintf(f, "Reporting capabilities of pixelformat %d\n", params.pixelformat);
+ #elif !defined(__APPLE__) || defined(GLEW_APPLE_GLX)
+   fprintf(f, "Reporting capabilities of display %s, visual 0x%x\n",
+@@ -19246,7 +19246,7 @@ GLboolean glewParseArgs (int argc, char** argv, struct createParams *params)
+     }
+ #if defined(GLEW_OSMESA)
+ #elif defined(GLEW_EGL)
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+     else if (!strcmp(argv[p], "-pf") || !strcmp(argv[p], "-pixelformat"))
+     {
+       if (++p >= argc) return GL_TRUE;
+@@ -19428,7 +19428,7 @@ void glewDestroyContext (void)
+   if (NULL != ctx) OSMesaDestroyContext(ctx);
+ }
+ 
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+ 
+ HWND wnd = NULL;
+ HDC dc = NULL;
+diff --git a/src/visualinfo.c b/src/visualinfo.c
+index dad8a9e..76c1f31 100644
+--- a/src/visualinfo.c
++++ b/src/visualinfo.c
+@@ -42,7 +42,7 @@
+ #include <GL/osmesa.h>
+ #elif defined(GLEW_EGL)
+ #include <GL/eglew.h>
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+ #include <GL/wglew.h>
+ #elif defined(__APPLE__) && !defined(GLEW_APPLE_GLX)
+ #include <OpenGL/OpenGL.h>
+@@ -57,7 +57,7 @@ typedef struct GLContextStruct
+   OSMesaContext ctx;
+ #elif defined(GLEW_EGL)
+   EGLContext ctx;
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+   HWND wnd;
+   HDC dc;
+   HGLRC rc;
+@@ -180,7 +180,7 @@ main (int argc, char** argv)
+   /* extensions string */
+ #if defined(GLEW_OSMESA)
+ #elif defined(GLEW_EGL)
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+   /* WGL extensions */
+   if (WGLEW_ARB_extensions_string || WGLEW_EXT_extensions_string)
+   {
+@@ -266,7 +266,7 @@ VisualInfo (GLContext* ctx)
+   (void) ctx; /* not used */
+ }
+ 
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+ 
+ void
+ VisualInfoARB (GLContext* ctx)
+@@ -1064,7 +1064,7 @@ void DestroyContext (GLContext* ctx)
+ 
+ /* ------------------------------------------------------------------------ */
+ 
+-#elif defined(_WIN32)
++#elif defined(_WIN32) || defined(__MSYS__)
+ 
+ void InitContext (GLContext* ctx)
+ {
+-- 
+2.53.0.windows.2
+
