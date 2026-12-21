@@ -1,0 +1,38 @@
+# ArchLinux Maintainer: Felix Yan <felixonmars@archlinux.org>
+
+pkgname=libglvnd
+pkgver=1.7.1
+pkgrel=1
+pkgdesc="The GL Vendor-Neutral Dispatch library"
+arch=('x86_64')
+url="https://gitlab.freedesktop.org/glvnd/libglvnd"
+license=('custom:BSD-like')
+makedepends=('python' 'meson')
+provides=('libgl') # 'libegl' 'libgles')
+#provides+=(libEGL.so libGL.so libGLESv2.so libGLX.so libGLdispatch.so libOpenGL.so)
+noextract=("libglvnd-v$pkgver.tar.gz")
+source=("https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v$pkgver/libglvnd-v$pkgver.tar.gz"
+        license-from-upstream)
+sha512sums=('9b64cf0a09a6b02f93e9d6a4eb610dc37375eb47df240f3383bf709a10b2e68333a4e5af58257942776b439e3c0a2faf831f38ead5e7d9c1c538e5f6eb59432f'
+            '085be7058af8f4f9a9bb540fec3e74b77cb92cca8fc3e8f4a8dd4cd404acc2e700f8b141f17818c056d76d1085ec63a33a52f13c49b902689ae000ff1a0944bf')
+
+prepare() {
+  tar -zxf "libglvnd-v$pkgver.tar.gz" --dereference || true
+}
+
+build() {
+  meson $pkgname-v$pkgver build \
+    --prefix=${MSYSTEM_PREFIX} \
+    -D gles1=false -D gles2=false -D egl=false -D tls=false
+
+  meson compile -C build
+}
+
+package() {
+  # libglvnd needs mesa for indirect rendering
+  depends=('mesa')
+
+  meson install -C build --destdir "$pkgdir"
+
+  install -Dm644 license-from-upstream "$pkgdir"/usr/share/licenses/$pkgname/LICENSE
+}
