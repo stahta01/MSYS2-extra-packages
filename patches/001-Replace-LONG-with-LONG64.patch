@@ -1,0 +1,25 @@
+From 35f3417056b807865d4b9114d78974b29c38a243 Mon Sep 17 00:00:00 2001
+From: Tim Stahlhut <stahta01@gmail.com>
+Date: Thu, 10 Dec 2026 21:09:53 -0500
+Subject: Replace "LONG" with "LONG64"
+
+---
+ mingw-w64-headers/include/d2d1_1helper.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/mingw-w64-headers/include/d2d1_1helper.h b/mingw-w64-headers/include/d2d1_1helper.h
+index 69a4da836..af2af1cb9 100644
+--- a/mingw-w64-headers/include/d2d1_1helper.h
++++ b/mingw-w64-headers/include/d2d1_1helper.h
+@@ -15,7 +15,7 @@ namespace D2D1 {
+         typedef D2D1_RECT_L Rect;
+     };
+ 
+-    template<> struct TypeTraits<LONG> {
++    template<> struct TypeTraits<LONG64> {
+         typedef D2D1_POINT_2L Point;
+         typedef D2D1_RECT_L Rect;
+     };
+-- 
+2.53.0.windows.2
+
