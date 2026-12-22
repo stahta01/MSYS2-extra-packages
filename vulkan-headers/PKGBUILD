@@ -1,0 +1,56 @@
+# Contributor: J. Peter Mugaas <jpmugaas@suddenlink.net>
+# Contributor: wirx6 <wirx654@gmail.com>
+
+_realname=Vulkan-Headers
+pkgbase=vulkan-headers
+pkgname=('vulkan-headers')
+pkgver=1.4.363.0
+pkgrel=1
+epoch=1
+pkgdesc='Vulkan header files'
+arch=('i686' 'x86_64')
+url="https://www.khronos.org/vulkan/"
+msys2_repository_url="https://github.com/KhronosGroup/Vulkan-Headers"
+msys2_references=(
+  'anitya: 88835'
+  'archlinux: vulkan-headers'
+  'cpe: cpe:2.3:a:khronos:vulkan'
+  'gentoo: dev-util/vulkan-headers'
+)
+license=('spdx:Apache-2.0')
+groups=('vulkan-devel')
+makedepends=('gcc'
+             'cmake'
+             'ninja')
+source=("https://github.com/KhronosGroup/${_realname}/archive/vulkan-sdk-${pkgver}/${_realname}-${pkgver}.tar.gz")
+sha256sums=('4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e')
+
+build() {
+  mkdir -p "${srcdir}"/build-${MSYSTEM_CARCH} && cd "${srcdir}"/build-${MSYSTEM_CARCH}
+
+  declare -a extra_config
+  if check_option "debug" "n"; then
+    extra_config+=("-DCMAKE_BUILD_TYPE=Release")
+  else
+    extra_config+=("-DCMAKE_BUILD_TYPE=Debug")
+  fi
+
+  CFLAGS+=" -D__STDC_FORMAT_MACROS" \
+  CPPFLAGS+=" -D__STDC_FORMAT_MACROS" \
+  CXXFLAGS+=" -D__USE_MINGW_ANSI_STDIO -D__STDC_FORMAT_MACROS -fpermissive" \
+  ${MSYSTEM_PREFIX}/bin/cmake.exe -Wno-author \
+    -G "Ninja" \
+    "${extra_config[@]}" \
+    -DCMAKE_INSTALL_PREFIX=${MSYSTEM_PREFIX} \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    ../${_realname}-vulkan-sdk-${pkgver}
+
+  ${MSYSTEM_PREFIX}/bin/cmake.exe --build ./
+}
+
+package() {
+  cd "${srcdir}"/build-${MSYSTEM_CARCH}
+  DESTDIR="${pkgdir}" ${MSYSTEM_PREFIX}/bin/cmake.exe --install .
+
+  install -Dm644 "${srcdir}"/${_realname}-vulkan-sdk-${pkgver}/LICENSE.md "${pkgdir}"${MSYSTEM_PREFIX}/share/licenses/vulkan-headers/LICENSE
+}
